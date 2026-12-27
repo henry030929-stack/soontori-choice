@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>soonman choice</title>
+<style>
+  :root { --blush:#e2d8d3; --ink:#0c0a09; --sub:#6b5d57; --line:#c6b8b1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#1b100d; color:var(--ink); font:14px/1.45 "Helvetica Neue","Apple SD Gothic Neo",sans-serif; }
+  .phone { max-width:430px; margin:0 auto; min-height:100vh; background:var(--blush); padding:0 18px 48px; overflow:hidden; }
+  nav { display:flex; justify-content:space-between; padding:18px 0 14px; font-weight:700; font-size:12px; letter-spacing:-.01em; }
+  .art { display:block; width:100%; object-fit:cover; background:#3a2620; }
+  .hero-a { width:52%; aspect-ratio:1/1; }
+  .hero-b { width:44%; aspect-ratio:4/5; margin:-18% 0 0 auto; }
+  h1 { font-size:42px; line-height:1.12; letter-spacing:-.05em; font-weight:800; text-align:center; margin:30px 0 8px; word-break:keep-all; }
+  h1 em { display:block; font-weight:300; font-size:30px; letter-spacing:-.02em; }
+  h1 input { font:inherit; color:inherit; background:transparent; border:0; border-bottom:3px solid var(--ink); border-radius:0; text-align:center; width:5.6em; max-width:100%; padding:0; }
+  .note { text-align:center; font-size:12px; color:var(--sub); margin:0 0 22px; }
+  .controls { border-top:1px solid var(--ink); padding:10px 0 4px; }
+  fieldset { border:0; margin:0 0 6px; padding:0; display:flex; flex-wrap:wrap; gap:2px 14px; align-items:center; }
+  legend { float:left; width:54px; margin-right:8px; font-size:12px; color:var(--sub); }
+  button { font:inherit; color:inherit; border:0; background:none; padding:6px 0; cursor:pointer; }
+  fieldset button[aria-pressed="true"] { font-weight:800; text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:2px; }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  #how { font-size:12px; color:var(--sub); margin:8px 0 14px; }
+  ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:24px 12px; }
+  li button { display:block; width:100%; text-align:left; padding:0; }
+  li .art { aspect-ratio:4/5; margin-bottom:8px; }
+  li:first-child, li.empty { grid-column:1/-1; }
+  li:first-child .art { aspect-ratio:1/1; }
+  li:nth-child(2n+3) { margin-top:36px; }
+  .name { display:block; font-weight:800; letter-spacing:-.03em; font-size:15px; }
+  li:first-child .name { font-size:26px; }
+  .meta { display:block; font-size:12px; color:var(--sub); }
+  li.empty { color:var(--sub); text-align:center; padding:30px 0; }
+  dialog { border:0; padding:0 18px 28px; width:100%; max-width:430px; max-height:92vh; margin:auto auto 0; background:var(--blush); color:var(--ink); }
+  dialog::backdrop { background:rgba(20,10,8,.7); }
+  dialog .close { display:block; margin-left:auto; padding:14px 0; font-weight:700; text-decoration:underline; }
+  dialog figure { margin:0; }
+  dialog figcaption { font-size:12px; color:var(--sub); padding-top:4px; }
+  .gallery { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; }
+  .gallery figure { flex:0 0 84%; scroll-snap-align:start; }
+  .gallery .art { aspect-ratio:4/5; }
+  .hint { font-size:12px; color:var(--sub); margin:8px 0 0; }
+  dialog h2 { font-size:30px; line-height:1.1; letter-spacing:-.04em; margin:18px 0 4px; }
+  nav button { padding:0; font-weight:700; }
+  nav button[aria-pressed="true"] { text-decoration:underline; text-underline-offset:4px; }
+  .wide { display:block; width:100%; background:var(--ink); color:var(--blush); padding:14px; font-weight:800; margin:12px 0 24px; }
+  form { border-top:1px solid var(--ink); margin-top:20px; padding-top:6px; }
+  label { display:block; font-size:12px; color:var(--sub); margin-top:12px; }
+  label input, label select, label textarea { display:block; width:100%; margin-top:4px; font:16px inherit; color:var(--ink); background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0; padding:6px 0; }
+  .remove { display:block; margin:0 auto; text-decoration:underline; }
+  #f-status { font-size:13px; margin:10px 0 0; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <nav><button type="button" id="tab-search" aria-pressed="true">찾기</button><span>soonman choice</span><button type="button" id="tab-visited" aria-pressed="false">가 본 곳</button></nav>
+  <div id="search-view">
+  <img class="art hero-a" id="hero-a" alt="식당 내부 사진 자리">
+  <img class="art hero-b" id="hero-b" alt="음식 사진 자리">
+  <h1><input id="area" list="areas" placeholder="어디" aria-label="지역">에서<br>
+  <input id="menu" list="menus" placeholder="뭘" aria-label="메뉴"><em>for two</em>먹을까?</h1>
+  <p class="note">호커센터 없이, 앉아서 먹는 식당만.<br>가게와 사진은 모두 지어낸 시안용이에요.</p>
+  <div class="controls" id="controls"></div>
+  <div id="how" aria-live="polite"></div>
+  <ol id="list"></ol>
+  </div>
+  <div id="visited-view" hidden>
+    <h1>우리가<em>already been</em>가 본 곳</h1>
+    <p class="note">이 기기의 이 브라우저에만 저장돼요.</p>
+    <button type="button" class="wide" id="add-own">직접 추가하기</button>
+    <ol id="visited"></ol>
+  </div>
+</div>
+<dialog id="detail" aria-labelledby="d-name">
+  <button type="button" class="close" onclick="this.closest('dialog').close()">닫기</button>
+  <div class="gallery" id="d-gallery"></div>
+  <p class="hint" id="d-hint"></p>
+  <h2 id="d-name"></h2>
+  <div class="meta" id="d-meta"></div>
+  <form id="record">
+    <label id="f-name-row">식당 이름<input id="f-name" maxlength="60"></label>
+    <label>식당 안 사진<input type="file" id="f-room" accept="image/*"></label>
+    <label>음식 사진<input type="file" id="f-food" accept="image/*"></label>
+    <label>우리 별점<select id="f-stars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+    <label>메모<textarea id="f-note" rows="3" placeholder="뭘 먹었는지, 어땠는지"></textarea></label>
+    <p id="f-status" role="status"></p>
+    <button type="submit" class="wide">가 본 곳에 저장</button>
+    <button type="button" class="remove" id="f-remove">저장한 기록 지우기</button>
+  </form>
+</dialog>
+<datalist id="areas"><option>Orchard</option><option>Bugis</option><option>Clementi</option><option>Jurong East</option><option>Tanjong Pagar</option><option>Holland Village</option><option>Tiong Bahru</option></datalist>
+<datalist id="menus"><option>파스타</option><option>스시</option><option>스테이크</option><option>한식</option><option>딤섬</option><option>락사</option><option>디저트</option></datalist>
+<script>
+const PRICES = {"전체":4,"$$ 이하":2,"$$$ 이하":3};
+const MINS = {"상관없음":0,"50개+":50,"200개+":200};
+const SORTS = {
+  "추천순":"리뷰가 적은 곳은 평점을 4.0점 쪽으로 당겨서 계산해요",
+  "평점순":"평점만 보고 줄 세워요",
+  "리뷰 많은순":"많은 사람이 평가한 순서예요",
+  "숨은 식당":"평점 4.4 이상, 리뷰 150개 미만"
+};
+const state = { price:"전체", min:"상관없음", sort:"추천순" };
+const $ = id => document.getElementById(id);
+
+// 같은 검색어에는 항상 같은 가짜 결과가 나오게 한다
+function fakePlaces(area, menu) {
+  let seed = [...(area + "|" + menu).toLowerCase()].reduce((h,c) => (h * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 5; i++) rand();
+  return Array.from({length:16}, (_,i) => {
+    const reviews = Math.floor(Math.pow(rand(), 2) * 1500) + 3;
+    return { name:`${menu} 샘플 ${i % 5 === 4 ? "호커 가게" : "식당"} ${String.fromCharCode(65+i)}`,
+      type: i % 5 === 4 ? "hawker" : "restaurant", area, reviews,
+      rating: Math.round((3.6 + rand() * 1.35) * 10) / 10, price: 1 + Math.floor(rand() * 4) };
+  });
+}
+const weighted = p => (p.reviews * p.rating + 400) / (p.reviews + 100);
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// 진짜 사진 대신 쓰는 그림. kind는 room(식당 안) 또는 food(음식)
+function art(kind, n) {
+  const bg = [["#3b2621","#8a5a4a"],["#241a1f","#7d6068"],["#2e1d14","#a87560"],["#1f1c1b","#6e564c"]][n % 4];
+  const shape = kind === "room"
+    ? `<path d="M55 400V170a70 70 0 0 1 140 0v230z" fill="#e7b48a" opacity=".35"/><path d="M290 0v120" stroke="#0c0706" stroke-width="4"/><path d="M245 160a45 42 0 0 1 90 0z" fill="#0c0706"/><ellipse cx="290" cy="166" rx="30" ry="8" fill="#ffd9a0"/><ellipse cx="265" cy="300" rx="120" ry="22" fill="#120b09"/><path d="M265 300v100" stroke="#120b09" stroke-width="14"/><path d="M238 292v-38h18v38zM300 296v-22h30v22z" fill="#d9a57e"/>`
+    : `<ellipse cx="225" cy="235" rx="150" ry="140" fill="#000" opacity=".35"/><circle cx="200" cy="200" r="140" fill="#e9ddd3"/><circle cx="200" cy="200" r="104" fill="#d8c7b9"/><circle cx="200" cy="200" r="70" fill="${["#c98a3c","#a8432f","#d7b36a","#7c4a2d"][n % 4]}"/><path d="M160 190q40-50 80 0t-40 45q-50-10-10-50" fill="none" stroke="#f3d9a4" stroke-width="12" stroke-linecap="round"/><circle cx="228" cy="178" r="13" fill="#566b3a"/><circle cx="180" cy="232" r="9" fill="#566b3a"/><path d="M355 60l-25 280" stroke="#140c0a" stroke-width="12" stroke-linecap="round"/>`;
+  return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/>${shape}</svg>`);
+}
+
+// 가 본 곳은 이 브라우저의 저장 공간(IndexedDB)에 남는다
+const saved = new Map();
+let db, current;
+function store(mode, work) {
+  return new Promise((ok, fail) => {
+    const t = db.transaction("visited", mode);
+    const req = work(t.objectStore("visited"));
+    t.oncomplete = () => ok(req.result);
+    t.onerror = t.onabort = () => fail(t.error);
+  });
+}
+function loadSaved() {
+  const open = indexedDB.open("soonman-choice", 1);
+  open.onupgradeneeded = () => open.result.createObjectStore("visited", {keyPath:"id"});
+  open.onsuccess = async () => {
+    db = open.result;
+    (await store("readonly", s => s.getAll())).forEach(r => saved.set(r.id, r));
+    renderVisited();
+  };
+}
+
+// 큰 사진은 줄여서 저장한다
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * scale);
+    c.height = Math.round(img.height * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", .82);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+const code = name => name.charCodeAt(name.length - 1) || 0;
+
+function showPhotos(p) {
+  const n = code(p.name), r = saved.get(p.id);
+  const photos = r && (r.room || r.food)
+    ? [["식당 안 (우리 사진)", r.room || art("room", n)], ["음식 (우리 사진)", r.food || art("food", n)]]
+    : p.own ? [["식당 안", art("room", n)], ["음식", art("food", n)]]
+    : [["식당 안", art("room", n)], ["음식", art("food", n)], ["식당 안", art("room", n + 1)], ["음식", art("food", n + 1)]];
+  $("d-gallery").replaceChildren(...photos.map(([label, src]) => {
+    const fig = el("figure"), img = el("img", "art");
+    img.src = src;
+    img.alt = label;
+    fig.append(img, el("figcaption", "", label));
+    return fig;
+  }));
+  $("d-gallery").scrollLeft = 0;
+  $("d-hint").textContent = photos.length > 2 ? "옆으로 넘겨 보세요. 지금은 구글 사진 자리를 채운 그림이에요." : "";
+}
+
+function openDetail(p) {
+  current = p;
+  const r = saved.get(p.id);
+  $("record").reset();
+  $("f-status").textContent = "";
+  $("f-name-row").hidden = !(p.own && !r);
+  $("f-remove").hidden = !r;
+  $("f-stars").value = r ? r.stars : "5";
+  $("f-note").value = r ? r.note : "";
+  $("d-name").textContent = p.name || "새 식당";
+  $("d-meta").textContent = p.meta;
+  showPhotos(p);
+  if (!$("detail").open) $("detail").showModal();
+  $("detail").scrollTop = 0;
+}
+
+$("record").onsubmit = async e => {
+  e.preventDefault();
+  const p = current, old = saved.get(p.id);
+  const name = p.name || $("f-name").value.trim();
+  if (!name) { $("f-status").textContent = "식당 이름을 적어 주세요."; return; }
+  try {
+    const room = $("f-room").files[0], food = $("f-food").files[0];
+    const r = { id:p.id, name, meta:p.meta, own:p.own, stars:$("f-stars").value, note:$("f-note").value.trim(),
+      room: room ? await shrink(room) : old?.room, food: food ? await shrink(food) : old?.food,
+      at: old?.at || Date.now() };
+    await store("readwrite", s => s.put(r));
+    saved.set(r.id, r);
+    renderVisited();
+    render();
+    openDetail({ ...p, name });
+    $("f-status").textContent = "저장했어요.";
+  } catch {
+    $("f-status").textContent = "저장하지 못했어요. 다른 사진(JPG, PNG)으로 다시 해 보세요.";
+  }
+};
+
+$("f-remove").onclick = async () => {
+  if (!confirm("이 식당의 기록과 사진을 지울까요?")) return;
+  await store("readwrite", s => s.delete(current.id));
+  saved.delete(current.id);
+  renderVisited();
+  render();
+  $("detail").close();
+};
+
+function renderVisited() {
+  const records = [...saved.values()].sort((a,b) => b.at - a.at);
+  $("visited").replaceChildren(...records.map(r => {
+    const li = el("li"), card = el("button"), img = el("img", "art");
+    card.type = "button";
+    img.src = r.food || r.room || art("food", code(r.name));
+    img.alt = "";
+    card.append(img, el("span","name",r.name), el("span","meta",`우리 별점 ${r.stars}점`));
+    card.onclick = () => openDetail({ id:r.id, name:r.name, meta:r.meta, own:r.own });
+    li.appendChild(card);
+    return li;
+  }));
+  if (!records.length) $("visited").appendChild(el("li","empty","아직 저장한 곳이 없어요. 식당을 눌러 저장해 보세요."));
+}
+
+function showTab(visited) {
+  $("search-view").hidden = visited;
+  $("visited-view").hidden = !visited;
+  $("tab-search").setAttribute("aria-pressed", !visited);
+  $("tab-visited").setAttribute("aria-pressed", visited);
+}
+$("tab-search").onclick = () => showTab(false);
+$("tab-visited").onclick = () => showTab(true);
+$("add-own").onclick = () => openDetail({ id:"own-" + Date.now(), name:"", meta:"직접 추가한 곳", own:true });
+
+function buildControls() {
+  for (const [label, key, options] of [["가격대","price",PRICES],["리뷰 수","min",MINS],["정렬","sort",SORTS]]) {
+    const set = el("fieldset");
+    set.appendChild(el("legend","",label));
+    for (const o of Object.keys(options)) {
+      const b = el("button","",o);
+      b.type = "button";
+      b.setAttribute("aria-pressed", state[key] === o);
+      b.onclick = () => {
+        state[key] = o;
+        set.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+        render();
+      };
+      set.appendChild(b);
+    }
+    $("controls").appendChild(set);
+  }
+}
+
+function render() {
+  const area = $("area").value.trim(), menu = $("menu").value.trim();
+  const list = $("list");
+  list.replaceChildren();
+  if (!area || !menu) {
+    $("how").textContent = "";
+    list.appendChild(el("li","empty","위의 빈칸에 지역과 메뉴를 적어 주세요."));
+    return;
+  }
+  let found = fakePlaces(area, menu).filter(p => p.type === "restaurant"
+    && p.price <= PRICES[state.price] && p.reviews >= MINS[state.min]);
+  if (state.sort === "숨은 식당") found = found.filter(p => p.rating >= 4.4 && p.reviews < 150);
+  const key = { "추천순":weighted, "평점순":p => p.rating, "리뷰 많은순":p => p.reviews, "숨은 식당":p => p.rating }[state.sort];
+  found.sort((a,b) => key(b) - key(a) || b.reviews - a.reviews);
+  $("how").textContent = `${found.length}곳. ${SORTS[state.sort]}.`;
+  if (!found.length) list.appendChild(el("li","empty","조건에 맞는 식당이 없어요. 가격대나 리뷰 수를 풀어 보세요."));
+  found.forEach((p,i) => {
+    const li = el("li"), card = el("button"), img = el("img","art");
+    const n = p.name.charCodeAt(p.name.length - 1);
+    const meta = `★ ${p.rating.toFixed(1)}, 리뷰 ${p.reviews.toLocaleString()}개, ${"$".repeat(p.price)}`;
+    card.type = "button";
+    img.src = art(i % 2 ? "room" : "food", n);
+    img.alt = "";
+    const id = `${p.area}|${menu}|${p.name}`.toLowerCase();
+    card.append(img, el("span","name",`${i+1}. ${p.name}`), el("span","meta",saved.has(id) ? `${meta}, 가 본 곳` : meta));
+    card.onclick = () => openDetail({ id, name:p.name, meta:`${p.area}, ${meta}` });
+    li.appendChild(card);
+    list.appendChild(li);
+  });
+}
+$("area").value = "Orchard";
+$("menu").value = "파스타";
+$("area").oninput = $("menu").oninput = render;
+$("hero-a").src = art("room", 0);
+$("hero-b").src = art("food", 1);
+buildControls();
+render();
+renderVisited();
+loadSaved();
+</script>
+</body>
+</html>
